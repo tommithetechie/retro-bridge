@@ -2,6 +2,8 @@
 
 Pick an old machine and its ports, get the best way to move files onto it and off it: parts, steps, pitfalls, and a printable card.
 
+Built with Grok Build + Grok Bot.
+
 This first cut is one machine, a generic Windows 98 PC, and three methods.
 
 ## Run it locally
