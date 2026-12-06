@@ -1,0 +1,384 @@
+{
+  "schema_version": 1,
+  "reviewed": "2026-12-06",
+  "operating_systems": [
+    {
+      "id": "windows-98",
+      "label": "Windows 98"
+    }
+  ],
+  "ports": [
+    { "id": "ide-pata", "label": "IDE / PATA" },
+    { "id": "ethernet", "label": "Ethernet" },
+    { "id": "serial", "label": "Serial" },
+    { "id": "parallel", "label": "Parallel" },
+    { "id": "usb", "label": "USB" }
+  ],
+  "methods": [
+    {
+      "id": "cf-ide",
+      "name": "CompactFlash on the IDE cable",
+      "preference": 1,
+      "direction": "both",
+      "summary": {
+        "text": "Copy the files onto a CompactFlash card on the other computer, then read that card on the Windows 98 PC through a CompactFlash-to-IDE adapter. The CompactFlash specification says a storage card runs in True IDE mode, electrically compatible with an IDE disk, and that once the host has configured the card it appears as a standard ATA (IDE) disk. Windows 98 has protected-mode support for IDE disks.",
+        "sources": [
+          "https://archive.org/stream/SCSISpecificationDocumentsATAATAPI/CompactFlash/CF%2B%20and%20CompactFlash%20Specification%20Revision%203.0_djvu.txt",
+          "https://learn.microsoft.com/en-us/previous-versions/cc768180(v=technet.10)"
+        ]
+      },
+      "preference_reason": {
+        "text": "Suggested first: the card uses IDE support Windows 98 already has, and the other computer does not have to run Windows 98 or enable SMBv1. Windows 98 file sharing is the CIFS dialect of SMB, and Microsoft says SMBv1 has significant security vulnerabilities.",
+        "sources": [
+          "https://learn.microsoft.com/en-us/previous-versions/cc768180(v=technet.10)",
+          "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cifs/934c2faa-54af-4526-ac74-6a24d126724e",
+          "https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/smbv1-not-installed-by-default-in-windows"
+        ]
+      },
+      "requirements": {
+        "operating_systems": ["windows-98"],
+        "ports_all": ["ide-pata"],
+        "ports_any": []
+      },
+      "parts": [
+        {
+          "name": "CompactFlash card",
+          "claim": {
+            "text": "A CompactFlash storage card holds the files. The specification says the on-card controller manages storage and retrieval, and that the configured card appears to the host as a standard ATA (IDE) disk.",
+            "sources": [
+              "https://archive.org/stream/SCSISpecificationDocumentsATAATAPI/CompactFlash/CF%2B%20and%20CompactFlash%20Specification%20Revision%203.0_djvu.txt"
+            ]
+          }
+        },
+        {
+          "name": "CompactFlash-to-IDE adapter",
+          "claim": {
+            "text": "True IDE mode is selected only when the host grounds -OE (pin 9) through the power-off to power-on cycle. The specification tells host implementers not to rely on the optional detection methods. A fixed IDE adapter is the usual way to hold that pin at ground: AllPinouts' adapter schematic says tying pin 9 to ground at power-up puts the card in True IDE mode.",
+            "sources": [
+              "https://archive.org/stream/SCSISpecificationDocumentsATAATAPI/CompactFlash/CF%2B%20and%20CompactFlash%20Specification%20Revision%203.0_djvu.txt",
+              "https://allpinouts.org/pinouts/cables/data_storage/ide-to-compactflash-cf-adapter-schematic/"
+            ]
+          }
+        },
+        {
+          "name": "Reader on the other computer",
+          "claim": {
+            "text": "Write the card on the other computer with a reader that uses memory-mapped mode. A CompactFlash DMA note says USB readers and most cameras access the card that way, so the IDE DMA pins are not involved until the card is on the IDE adapter.",
+            "sources": [
+              "http://support.fccps.cz/download/adv/frr/cf.html"
+            ]
+          }
+        }
+      ],
+      "steps": [
+        {
+          "text": "On the other computer, put the files on a FAT16 or FAT32 volume on the card. Do not use NTFS: the Windows XP resource kit's compatibility table marks FAT16 and FAT32 for Windows 98 and leaves NTFS blank. The Windows 98 resource kit limits FAT16 to 2 GB (65,525 clusters at 32 KB) and says FAT32 is not supported on drives smaller than 512 MB.",
+          "sources": [
+            "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-xp/bb457112(v=technet.10)",
+            "https://learn.microsoft.com/en-us/previous-versions/cc768180(v=technet.10)"
+          ]
+        },
+        {
+          "text": "Power the Windows 98 PC off. Seat the card in the adapter and connect the adapter to an IDE controller. Windows 98 supports one or more IDE controllers, and a controller can take more than one disk. AllPinouts' schematic uses -CSEL (pin 39) for device selection: tied to ground for master, left open for slave. Set it so the card is not the same device as the disk already on that cable.",
+          "sources": [
+            "https://learn.microsoft.com/en-us/previous-versions/cc768180(v=technet.10)",
+            "https://allpinouts.org/pinouts/cables/data_storage/ide-to-compactflash-cf-adapter-schematic/"
+          ]
+        },
+        {
+          "text": "Turn the PC on with the card already inserted, then copy in Windows 98. To take files off the PC, copy them onto the card, power off, and read the card on the other computer. The specification says True IDE mode is entered by power-cycling the socket with the card inserted and -OE asserted.",
+          "sources": [
+            "https://archive.org/stream/SCSISpecificationDocumentsATAATAPI/CompactFlash/CF%2B%20and%20CompactFlash%20Specification%20Revision%203.0_djvu.txt"
+          ]
+        }
+      ],
+      "pitfalls": [
+        {
+          "text": "Do not remove or reseat the card while power is on. The specification says that reconfigures the card from True IDE mode back to PC Card ATA mode. Getting True IDE mode back takes another power cycle with the card inserted and -OE grounded.",
+          "sources": [
+            "https://archive.org/stream/SCSISpecificationDocumentsATAATAPI/CompactFlash/CF%2B%20and%20CompactFlash%20Specification%20Revision%203.0_djvu.txt"
+          ]
+        },
+        {
+          "text": "Microsoft does not recommend a FAT16 volume larger than 2 GB created in Windows NT. Windows 98 may report 2 GB on a larger drive, or programs may report 0 bytes free, though the resource kit says you should not lose data reading a 4 GB FAT16 volume. The largest FAT32 file it states is 4 GB minus 2 bytes. FAT32 is also unsupported below 512 MB.",
+          "sources": [
+            "https://learn.microsoft.com/en-us/previous-versions/cc768180(v=technet.10)"
+          ]
+        },
+        {
+          "text": "Partitioning a drive larger than 8 GB can stop at an 8 GB partition when the hard-disk controller does not fully support interrupt 13 extensions. The resource kit says this applies to IDE and to SCSI. If Io.sys does not detect the extensions it uses a 7.9 GB CHS LBA limit, and a FAT32 disk larger than 8 GB has to support the extensions to be fully addressed. This catalog does not say whether any particular BIOS does.",
+          "sources": [
+            "https://learn.microsoft.com/en-us/previous-versions/cc768180(v=technet.10)"
+          ]
+        },
+        {
+          "text": "Windows 98 supports IDE disks larger than 504 MB in protected mode. The resource kit says logical block addressing is what lets an IDE drive pass a 0.5 GB (528 MB) limitation, and that the BIOS must support LBA or third-party partitioning software is required.",
+          "sources": [
+            "https://learn.microsoft.com/en-us/previous-versions/cc768180(v=technet.10)"
+          ]
+        },
+        {
+          "text": "Long file names created in Windows are not visible if you restart into MS-DOS Mode. Only the 8.3 alias is.",
+          "sources": [
+            "https://learn.microsoft.com/en-us/previous-versions/cc768180(v=technet.10)"
+          ]
+        },
+        {
+          "text": "A note on CompactFlash DMA wiring reports that a UDMA card can appear dead in an older True IDE socket that leaves DMA request (pin 43) floating and ties pin 44 to +5 V instead of to DMA acknowledge. This catalog has not reproduced that failure.",
+          "sources": [
+            "http://support.fccps.cz/download/adv/frr/cf.html"
+          ],
+          "needs_check": true
+        }
+      ],
+      "sources": [
+        "https://archive.org/stream/SCSISpecificationDocumentsATAATAPI/CompactFlash/CF%2B%20and%20CompactFlash%20Specification%20Revision%203.0_djvu.txt",
+        "https://allpinouts.org/pinouts/cables/data_storage/ide-to-compactflash-cf-adapter-schematic/",
+        "https://learn.microsoft.com/en-us/previous-versions/cc768180(v=technet.10)",
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-xp/bb457112(v=technet.10)",
+        "http://support.fccps.cz/download/adv/frr/cf.html",
+        "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cifs/934c2faa-54af-4526-ac74-6a24d126724e",
+        "https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/smbv1-not-installed-by-default-in-windows"
+      ]
+    },
+    {
+      "id": "ethernet-smb",
+      "name": "Ethernet file sharing (SMB)",
+      "preference": 2,
+      "direction": "both",
+      "summary": {
+        "text": "Share a folder over Ethernet. MS-CIFS names Windows 98 as a system the CIFS dialect of SMB (dialect string NT LM 0.12) was designed for. SMB 2.0 was introduced in Windows Vista and Windows Server 2008, and MS-SMB2 lists no SMB 2 dialect for earlier Windows versions.",
+        "sources": [
+          "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cifs/934c2faa-54af-4526-ac74-6a24d126724e",
+          "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-vista/bb726965(v=technet.10)",
+          "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smb2/a64e55aa-1152-48e4-8206-edd96444e7f7"
+        ]
+      },
+      "preference_reason": {
+        "text": "Suggested when the PC has Ethernet and you accept turning SMBv1 on for the copy. Microsoft says SMBv1 has significant security vulnerabilities, strongly encourages you not to use it, and does not install it by default on current Windows.",
+        "sources": [
+          "https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/smbv1-not-installed-by-default-in-windows",
+          "https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/detect-enable-and-disable-smbv1-v2-v3"
+        ]
+      },
+      "requirements": {
+        "operating_systems": ["windows-98"],
+        "ports_all": ["ethernet"],
+        "ports_any": []
+      },
+      "parts": [
+        {
+          "name": "Ethernet adapter on the Windows 98 PC",
+          "claim": {
+            "text": "The port you ticked needs a working adapter. The Samba chapter on Windows 95/98/Me says Client for Microsoft Networks is the SMB client, TCP/IP is the transport, and adding a network card installs both by default.",
+            "sources": [
+              "https://www.samba.org/samba/docs/using_samba/ch03.html"
+            ]
+          }
+        },
+        {
+          "name": "Ethernet on the other computer",
+          "claim": {
+            "text": "The other computer needs its own network adapter. The Samba chapter treats the Windows client and the SMB server as machines on a network that adapter can reach.",
+            "sources": [
+              "https://www.samba.org/samba/docs/using_samba/ch03.html"
+            ]
+          }
+        }
+      ],
+      "steps": [
+        {
+          "text": "On the Windows 98 PC open Control Panel, Network. Confirm the Ethernet adapter, TCP/IP, and Client for Microsoft Networks are installed and bound to that adapter. If TCP/IP is missing, add Microsoft's TCP/IP protocol. If the client is missing, add Client for Microsoft Networks. The Samba chapter documents both additions for Windows 95/98/Me.",
+          "sources": [
+            "https://www.samba.org/samba/docs/using_samba/ch03.html"
+          ]
+        },
+        {
+          "text": "Put both computers on one IP subnet. The same chapter says to use DHCP when you have a DHCP server, and otherwise to assign a static IP address and a netmask by hand. Choose addresses that fit your network; this catalog does not pick them.",
+          "sources": [
+            "https://www.samba.org/samba/docs/using_samba/ch03.html"
+          ]
+        },
+        {
+          "text": "To copy files off the Windows 98 PC, add File and printer sharing for Microsoft Networks and share a folder. The Samba chapter says that component is what makes the Windows 95/98/Me computer an SMB server. To copy files onto the Windows 98 PC, share a folder from the other computer and open it with Client for Microsoft Networks.",
+          "sources": [
+            "https://www.samba.org/samba/docs/using_samba/ch03.html"
+          ]
+        },
+        {
+          "text": "On a current Windows PC, install SMB 1.0/CIFS File Sharing Support under Control Panel, Programs and Features, Turn Windows features on or off. Install the client sub-feature to read a share hosted on Windows 98, and the server sub-feature to host a share Windows 98 opens. Microsoft documents those as separate sub-features. Restart when asked. SMBv1 is not installed by default, and Microsoft strongly encourages you not to use it. Clear the same checkbox after the copy.",
+          "sources": [
+            "https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/detect-enable-and-disable-smbv1-v2-v3",
+            "https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/smbv1-not-installed-by-default-in-windows"
+          ]
+        }
+      ],
+      "pitfalls": [
+        {
+          "text": "A computer that speaks only SMB 2 or SMB 3 will not finish this copy. SMB 2.0 arrived with Windows Vista and Windows Server 2008. MS-SMB2 lists no SMB 2 dialect for earlier Windows, and MS-CIFS is the document that names Windows 98 for the CIFS dialect.",
+          "sources": [
+            "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-vista/bb726965(v=technet.10)",
+            "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smb2/a64e55aa-1152-48e4-8206-edd96444e7f7",
+            "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cifs/934c2faa-54af-4526-ac74-6a24d126724e"
+          ]
+        },
+        {
+          "text": "Windows 11 does not contain the SMBv1 client or server after a clean installation. Since Windows 10 version 1709, SMBv1 is no longer installed by default, with edition exceptions on Microsoft's page: Windows 10 Home and Pro, version 1709, still contained the client after a clean install, and that client can uninstall itself after 15 days unused. Starting in Windows 10 version 1809, Windows 10 Pro does not contain the client by default. Check that page for the edition you have.",
+          "sources": [
+            "https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/smbv1-not-installed-by-default-in-windows"
+          ]
+        },
+        {
+          "text": "Starting with Windows Server 2028 Preview, Microsoft says Windows Server no longer includes SMBv1 and that you cannot install or enable it. This method cannot use that server as the other computer.",
+          "sources": [
+            "https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/smbv1-not-installed-by-default-in-windows"
+          ]
+        },
+        {
+          "text": "One write-up of Windows 98 and Windows 10 sharing says the link still failed until Local Security Policy, Network security: LAN Manager authentication level, was set to Send LM and NTLM responses. This catalog has not confirmed that policy value against a Microsoft article.",
+          "sources": [
+            "https://kishy.ca/?p=1511"
+          ],
+          "needs_check": true
+        },
+        {
+          "text": "The Samba chapter says an installed protocol you are not using, such as NetBEUI next to TCP/IP, can add about a 30 second delay while Windows tries it and times out. It recommends removing NetBEUI unless you need it. Keep NetBEUI if you also use Direct Cable Connection: the Windows 98 resource kit calls a broadcast protocol such as NetBEUI the simplest protocol for that feature.",
+          "sources": [
+            "https://www.samba.org/samba/docs/using_samba/ch03.html",
+            "https://learn.microsoft.com/en-us/previous-versions/cc768189(v=technet.10)"
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.samba.org/samba/docs/using_samba/ch03.html",
+        "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cifs/934c2faa-54af-4526-ac74-6a24d126724e",
+        "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smb2/a64e55aa-1152-48e4-8206-edd96444e7f7",
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-vista/bb726965(v=technet.10)",
+        "https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/smbv1-not-installed-by-default-in-windows",
+        "https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/detect-enable-and-disable-smbv1-v2-v3",
+        "https://learn.microsoft.com/en-us/previous-versions/cc768189(v=technet.10)",
+        "https://kishy.ca/?p=1511"
+      ]
+    },
+    {
+      "id": "direct-cable",
+      "name": "Direct Cable Connection",
+      "preference": 3,
+      "direction": "both",
+      "summary": {
+        "text": "Direct Cable Connection links two computers with a null-modem serial cable or a parallel cable so the guest can use a folder shared by the host. The Windows 98 resource kit says parallel cables are faster than serial cables, because parallel cables transmit over multiple lines and serial cables transmit over one pair of wires.",
+        "sources": [
+          "https://learn.microsoft.com/en-us/previous-versions/cc768189(v=technet.10)"
+        ]
+      },
+      "preference_reason": {
+        "text": "Suggested last. Both computers need Direct Cable Connection installed. The resource kit documents the feature for Windows 98 and points one troubleshooting note at a Windows 95 computer connecting to a Windows 98 computer. It does not document the feature on current Windows.",
+        "sources": [
+          "https://learn.microsoft.com/en-us/previous-versions/cc768189(v=technet.10)"
+        ]
+      },
+      "requirements": {
+        "operating_systems": ["windows-98"],
+        "ports_all": [],
+        "ports_any": ["serial", "parallel"]
+      },
+      "parts": [
+        {
+          "name": "Serial null-modem cable, if you use the serial port",
+          "claim": {
+            "text": "The resource kit specifies a serial null-modem standard (RS-232) cable. Its troubleshooting section says not to use a gender-bender or a device that converts a 25-pin cable to a 9-pin cable.",
+            "sources": [
+              "https://learn.microsoft.com/en-us/previous-versions/cc768189(v=technet.10)"
+            ]
+          }
+        },
+        {
+          "name": "Parallel cable, if you use the parallel port",
+          "claim": {
+            "text": "The resource kit lists three parallel cables: a standard or basic 4-bit cable, including LapLink and InterLink cables available before 1992; an Extended Capabilities Port (ECP) cable, which requires ECP enabled in the BIOS; and a Universal Cable Module (UCM) cable. It says a UCM cable between two ECP-enabled ports is the fastest parallel case it covers.",
+            "sources": [
+              "https://learn.microsoft.com/en-us/previous-versions/cc768189(v=technet.10)"
+            ]
+          }
+        }
+      ],
+      "steps": [
+        {
+          "text": "Install Direct Cable Connection on both computers. After Setup: Control Panel, Add/Remove Programs, Windows Setup tab, Communications, Details, Direct Cable Connection, then OK. The resource kit says that to include it during Setup you run Setup from the DOS prompt and choose Custom or Portable. It is not part of every setup path.",
+          "sources": [
+            "https://learn.microsoft.com/en-us/previous-versions/cc768189(v=technet.10)"
+          ]
+        },
+        {
+          "text": "Install one network protocol on both computers. The resource kit says they must share a protocol and that a broadcast protocol such as NetBEUI is the simplest. If the guest cannot find the host, confirm Client for Microsoft Networks is installed.",
+          "sources": [
+            "https://learn.microsoft.com/en-us/previous-versions/cc768189(v=technet.10)"
+          ]
+        },
+        {
+          "text": "On the host, enable File and Printer Sharing for Microsoft or NetWare networks and put the files in a shared directory. The resource kit requires both before the guest can take the files. A password on the host is optional; if you set one, the guest is prompted for it.",
+          "sources": [
+            "https://learn.microsoft.com/en-us/previous-versions/cc768189(v=technet.10)"
+          ]
+        },
+        {
+          "text": "Connect the cable before opening the wizard. Close any Dial-Up Networking session first. Direct Cable Connection and Dial-Up Networking both use the network interface Pppmac.vxd, and the resource kit says they cannot run at the same time.",
+          "sources": [
+            "https://learn.microsoft.com/en-us/previous-versions/cc768189(v=technet.10)"
+          ]
+        },
+        {
+          "text": "Open Direct Cable Connection. The wizard runs the first time and asks which computer is the host and which is the guest. The resource kit's walkthrough opens it from Start, Accessories, Direct Cable Connection. Choose the port you cabled. The guest then opens the host's shared folder.",
+          "sources": [
+            "https://learn.microsoft.com/en-us/previous-versions/cc768189(v=technet.10)"
+          ]
+        }
+      ],
+      "pitfalls": [
+        {
+          "text": "A stuck connection is often Dial-Up Networking still running. Only one instance of Pppmac.vxd can run, so close one feature before starting the other.",
+          "sources": [
+            "https://learn.microsoft.com/en-us/previous-versions/cc768189(v=technet.10)"
+          ]
+        },
+        {
+          "text": "Use a cable from the resource kit's list. Gender-benders and 25-pin to 9-pin converters are listed as incompatible. If the cable is right and it still fails, the resource kit says to check Device Manager for an IRQ conflict and to confirm both computers have the same protocol.",
+          "sources": [
+            "https://learn.microsoft.com/en-us/previous-versions/cc768189(v=technet.10)"
+          ]
+        },
+        {
+          "text": "An ECP parallel cable needs ECP turned on in the BIOS. The resource kit says that cable transfers more quickly than a standard 4-bit cable, and that parallel cables are faster than serial cables.",
+          "sources": [
+            "https://learn.microsoft.com/en-us/previous-versions/cc768189(v=technet.10)"
+          ]
+        },
+        {
+          "text": "Install Direct Cable Connection on each computer, as the resource kit requires. It documents the feature for Windows 98 and points one troubleshooting note at a Windows 95 computer connecting to a Windows 98 computer. That chapter does not document Direct Cable Connection on current Windows.",
+          "sources": [
+            "https://learn.microsoft.com/en-us/previous-versions/cc768189(v=technet.10)"
+          ]
+        }
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/previous-versions/cc768189(v=technet.10)"
+      ]
+    }
+  ],
+  "machines": [
+    {
+      "id": "windows-98-pc",
+      "name": "Windows 98 PC",
+      "summary": {
+        "text": "A generic PC running Microsoft Windows 98. IDE disk support, FAT16, FAT32, and Direct Cable Connection in this catalog are taken from the Windows 98 Resource Kit. Tick only the ports on the machine in front of you. Listing a port here is not a claim that every Windows 98 PC has it.",
+        "sources": [
+          "https://learn.microsoft.com/en-us/previous-versions/cc768180(v=technet.10)",
+          "https://learn.microsoft.com/en-us/previous-versions/cc768189(v=technet.10)"
+        ]
+      },
+      "operating_systems": ["windows-98"],
+      "ports": ["ide-pata", "ethernet", "serial", "parallel", "usb"],
+      "storage_limits": []
+    }
+  ]
+}
