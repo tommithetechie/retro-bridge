@@ -1,0 +1,316 @@
+:root {
+  color-scheme: light;
+  --ink: #241c16;
+  --muted: #5e5348;
+  --rule: #241c16;
+  --paper: #f6f1e7;
+  --desk: #d8d0c3;
+  --card: #fffaf3;
+  --accent: #8d3418;
+  --flag: #f0ddc0;
+  --focus: #1d4e89;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--desk);
+  color: var(--ink);
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  line-height: 1.45;
+}
+
+.mast,
+main,
+.colophon {
+  width: min(72rem, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+.mast {
+  padding: 1.75rem 0 0.5rem;
+}
+
+.eyebrow {
+  margin: 0;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+h1 {
+  margin: 0.2rem 0 0.4rem;
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.lede,
+.machine-note,
+.reason,
+.part p,
+.step p,
+.pitfall p,
+.footnote,
+.colophon p {
+  margin: 0.35rem 0 0;
+}
+
+.lede,
+.machine-note,
+.reason,
+.colophon {
+  color: var(--muted);
+}
+
+main {
+  display: grid;
+  gap: 1.25rem;
+  padding-bottom: 2rem;
+}
+
+@media (min-width: 960px) {
+  main {
+    grid-template-columns: 18rem 1fr;
+    align-items: start;
+  }
+
+  .setup {
+    position: sticky;
+    top: 1rem;
+  }
+}
+
+.setup,
+.method,
+.empty {
+  background: var(--card);
+  border: 1px solid var(--rule);
+}
+
+.setup {
+  padding: 1rem;
+}
+
+.setup h2,
+.method h3,
+.block h4 {
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.setup h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+
+label,
+.ports legend {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 0.92rem;
+}
+
+.machine-field,
+.ports {
+  display: grid;
+  gap: 0.35rem;
+}
+
+select {
+  font: inherit;
+  color: inherit;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: 0.4rem 0.5rem;
+}
+
+.ports {
+  margin: 1rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.port {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.2rem 0;
+}
+
+input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--accent);
+}
+
+.results-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: end;
+  margin-bottom: 0.75rem;
+}
+
+.results-head h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+button {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+  padding: 0.45rem 0.75rem;
+  cursor: pointer;
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.method {
+  padding: 1rem 1.1rem 1.15rem;
+  margin-bottom: 1rem;
+}
+
+.method.best {
+  border-width: 2px;
+  box-shadow: 6px 6px 0 var(--accent);
+}
+
+.kicker {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.method h3 {
+  margin: 0.15rem 0 0.35rem;
+  font-size: 1.35rem;
+}
+
+.meta {
+  margin: 0.2rem 0 0.6rem;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 0.85rem;
+}
+
+.block {
+  margin-top: 0.85rem;
+}
+
+.block h4 {
+  margin: 0 0 0.35rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.part,
+.pitfall,
+.step {
+  margin: 0.45rem 0;
+}
+
+.part strong,
+.step strong {
+  display: block;
+  margin-bottom: 0.15rem;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+ol.steps {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.flag {
+  display: inline-block;
+  margin-right: 0.35rem;
+  padding: 0.05rem 0.35rem;
+  background: var(--flag);
+  border: 1px solid var(--ink);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.fnref {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 0.72rem;
+  margin-left: 0.15rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+.footnotes {
+  margin: 0.8rem 0 0;
+  padding: 0.6rem 0 0;
+  border-top: 1px solid var(--rule);
+  list-style: none;
+}
+
+.footnote {
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  padding: 1rem;
+}
+
+.empty ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.colophon {
+  padding-bottom: 2rem;
+  font-size: 0.9rem;
+}
+
+@media print {
+  body {
+    background: white;
+  }
+
+  .mast,
+  main,
+  .colophon {
+    width: auto;
+    margin: 0;
+  }
+
+  .setup,
+  .no-print {
+    display: none;
+  }
+
+  main {
+    display: block;
+  }
+
+  .method,
+  .empty {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  a {
+    color: black;
+  }
+}

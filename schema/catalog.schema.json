@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://retro-bridge.local/schema/catalog.schema.json",
+  "title": "Retro Bridge catalog",
+  "description": "Machines, ports, and file-transfer methods. Every factual claim carries source URLs. storage_limits is reserved for later CF/SD size and partition notes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "reviewed",
+    "operating_systems",
+    "ports",
+    "methods",
+    "machines"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "reviewed": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "Date the citations in this file were checked, YYYY-MM-DD."
+    },
+    "operating_systems": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/operatingSystem" }
+    },
+    "ports": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/port" }
+    },
+    "methods": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/method" }
+    },
+    "machines": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/machine" }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "sourceUrl": {
+      "type": "string",
+      "minLength": 12,
+      "pattern": "^https?://[^\\s]+$"
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "sources"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/sourceUrl" }
+        },
+        "needs_check": {
+          "type": "boolean",
+          "description": "True when the wording is not confirmed beyond the cited page. Absent means false."
+        }
+      }
+    },
+    "operatingSystem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": { "type": "string", "minLength": 1 }
+      }
+    },
+    "port": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": { "type": "string", "minLength": 1 },
+        "description": { "$ref": "#/$defs/claim" }
+      }
+    },
+    "requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operating_systems", "ports_all", "ports_any"],
+      "properties": {
+        "operating_systems": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" },
+          "description": "The machine must list at least one of these operating system ids."
+        },
+        "ports_all": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" },
+          "description": "Every listed port must be ticked. Empty means no AND-requirement."
+        },
+        "ports_any": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" },
+          "description": "At least one listed port must be ticked. Empty means no OR-requirement."
+        }
+      }
+    },
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "claim"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "claim": { "$ref": "#/$defs/claim" }
+      }
+    },
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "preference",
+        "direction",
+        "summary",
+        "preference_reason",
+        "requirements",
+        "parts",
+        "steps",
+        "pitfalls",
+        "sources"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "preference": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Catalog order among matches. 1 is suggested first. Not a measured speed."
+        },
+        "direction": { "enum": ["onto", "off", "both"] },
+        "summary": { "$ref": "#/$defs/claim" },
+        "preference_reason": { "$ref": "#/$defs/claim" },
+        "requirements": { "$ref": "#/$defs/requirements" },
+        "parts": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/part" }
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/claim" }
+        },
+        "pitfalls": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/claim" }
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/sourceUrl" },
+          "description": "Every URL cited by this method's claims. The page numbers footnotes from this list."
+        }
+      }
+    },
+    "storageLimit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "media", "claim"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "media": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["compactflash", "sd", "ide-disk", "other"] }
+        },
+        "claim": { "$ref": "#/$defs/claim" }
+      }
+    },
+    "machine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "summary",
+        "operating_systems",
+        "ports",
+        "storage_limits"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "summary": { "$ref": "#/$defs/claim" },
+        "operating_systems": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "ports": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" },
+          "description": "Ports the picker offers. The person ticks only the ones on the machine in front of them."
+        },
+        "storage_limits": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/storageLimit" },
+          "description": "Later home for CF/SD card size and partition limits. Empty until that pass."
+        }
+      }
+    }
+  }
+}
